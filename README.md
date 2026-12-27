@@ -2,7 +2,7 @@
 
 An open-source personal assistant that runs on your own hardware, remembers what matters, and acts only with your permission.
 
-> **Status: early foundation (v0.1).** Today this is a text assistant in a terminal, with memory and a few built-in tools. Voice, device control, vision and the 3D interface are planned, not built. The [status table](#status) is the honest list.
+> **Status: early foundation (v0.2).** Today this is an assistant in a terminal, with memory, a few built-in tools and basic push-to-talk voice. Device control, vision and the 3D interface are planned, not built. The [status table](#status) is the honest list.
 
 ## Vision
 
@@ -27,7 +27,8 @@ That is years of work. This repository builds towards it in phases, each of whic
 | Saved facts, found by keyword | Working |
 | Tool use, with confirmation for risky actions | Working (4 built-in tools) |
 | Any OpenAI-compatible model server | Implemented; tested against simulated servers only so far |
-| Streaming voice conversation, wake word | Planned, [phase 2](docs/roadmap.md) |
+| Push-to-talk voice | Experimental: automated tests pass, not yet tried with a real microphone |
+| Hands-free voice, interruption, wake word | Planned, [phase 2](docs/roadmap.md) |
 | Always-on service, computer control, MCP tools | Planned, phase 3 |
 | Smart home, phone, calendar and other services | Planned, phase 4 |
 | Images, screen and camera understanding | Planned, phase 5 |
@@ -53,11 +54,22 @@ jarvis                      # starts a conversation
 
 Try "Remember that my bike lock is under the stairs", quit, start again, and ask where it is.
 
+### Voice (experimental)
+
+```bash
+pip install -e ".[voice]"
+jarvis voice
+```
+
+Press Enter, speak, and press Enter again. The first run downloads a speech model; after that, transcription happens on your computer. macOS uses its built-in voice, and your terminal app will ask for microphone access. Linux needs `espeak-ng` and PortAudio. On a Mac with Python 3.14, you need macOS 14 or newer. Windows voice is not supported yet.
+
+### Settings
+
 To change the model or name, copy [`config.example.toml`](config.example.toml) to `~/.jarvis/config.toml`. For a hosted model, set `base_url` there and put the key in the `JARVIS_API_KEY` environment variable.
 
 ## Privacy
 
-Conversations and facts are stored in `~/.jarvis/memory.db` on your computer. The file is readable only by your user account on macOS and Linux, but it is not encrypted. With a local model nothing leaves your machine. With a hosted model, your messages, recent history and any matching facts are sent to that provider.
+Conversations and facts are stored in `~/.jarvis/memory.db` on your computer. The file is readable only by your user account on macOS and Linux, but it is not encrypted. With a local model your conversations stay on your machine. Voice recordings are transcribed locally and never saved. With a hosted model, your messages, recent history and any matching facts are sent to that provider.
 
 ## Documentation
 
@@ -65,7 +77,7 @@ Conversations and facts are stored in `~/.jarvis/memory.db` on your computer. Th
 - [Roadmap](docs/roadmap.md): phases, and what "done" means for each
 - [Technology choices](docs/technology.md): software and hardware, with reasons
 - [Decision log](docs/decisions.md): what was decided and what would change it
-- [Contributing](CONTRIBUTING.md) and [security](SECURITY.md)
+- [Contributing](CONTRIBUTING.md), with [starter tasks](https://github.com/maiwandgh/JARVIS/labels/good%20first%20issue), and [security](SECURITY.md)
 
 ## Licence
 

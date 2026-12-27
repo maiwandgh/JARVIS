@@ -23,11 +23,14 @@ The tests need no model server, network or API key.
 | `memory.py` | SQLite storage |
 | `tools.py` | Built-in tools and the permission gate |
 | `config.py` | Settings |
-| `cli.py` | The terminal interface |
+| `cli.py` | The terminal interface and commands |
+| `voice.py` | Push-to-talk recording, transcription and speech |
 
 Read [the architecture](docs/architecture.md) before changing how these fit together.
 
 ## Make a change
+
+New here? Pick a [good first issue](https://github.com/maiwandgh/JARVIS/labels/good%20first%20issue) and comment that you are working on it.
 
 1. For anything larger than a fix, open an issue first so we can agree on the approach.
 2. Create a branch and keep it to one topic.

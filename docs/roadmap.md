@@ -2,7 +2,7 @@
 
 Each phase ends with something you would use daily. A phase is done when its "done when" test passes, not on a date.
 
-## Phase 0: Foundation (this release)
+## Phase 0: Foundation
 
 Core loop, streaming, SQLite memory, permission gate, terminal, tests, documentation.
 
@@ -19,8 +19,8 @@ Core loop, streaming, SQLite memory, permission gate, terminal, tests, documenta
 
 ## Phase 2: Voice
 
-- Push-to-talk first, then automatic end-of-speech detection, then a wake word
-- Local transcription and speech, spoken sentence by sentence
+- Push-to-talk (**first version built**, using the system voice), then automatic end-of-speech detection, then a wake word
+- A more natural local voice
 - Interruption: it stops when you speak
 - Timing measured at every step
 

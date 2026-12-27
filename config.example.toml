@@ -8,3 +8,6 @@ name = "Jarvis"
 base_url = "http://localhost:11434/v1"   # Ollama. Any OpenAI-compatible server works.
 name = "qwen3:8b"                        # On machines with under 16 GB RAM try "qwen3:4b".
 timeout_seconds = 120
+
+[voice]
+transcription_model = "base.en"          # "small.en" is more accurate but slower.

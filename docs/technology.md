@@ -11,6 +11,8 @@ Only the first table is in use. The rest are recommendations to be tested in the
 | **Ollama** (recommended server) | Free, simple to install, runs on macOS, Windows and Linux. | LM Studio and llama.cpp also work by changing one setting. |
 | **Qwen3 8B** (default model) | Openly licensed, handles tool requests, and fits on ordinary hardware. | Newer or larger models may do better. Phase 1's test set should decide, not this table. |
 | **SQLite with full-text search** | One file, no server, included with Python, easy to back up. | Postgres or a vector database: extra services with no benefit for one person. |
+| **faster-whisper** (optional) | Transcribes speech on an ordinary CPU, and is MIT licensed. | NVIDIA Parakeet and Apple-optimised versions, to compare in phase 2. |
+| **System voice** (optional) | `say` on macOS and eSpeak on Linux need no model download. It sounds robotic. | Kokoro is the planned upgrade. |
 | **httpx, pytest, Ruff** | Streaming HTTP, tests and formatting. `httpx` is the only package needed to run. | |
 
 ## Planned: voice
@@ -18,7 +20,6 @@ Only the first table is in use. The rest are recommendations to be tested in the
 | Job | First choice | Licence note |
 | --- | --- | --- |
 | Detect speech | Silero VAD | MIT |
-| Speech to text | faster-whisper; try NVIDIA Parakeet and Apple-optimised versions too | faster-whisper is MIT |
 | Text to speech | Kokoro (82M), small enough for a CPU | Weights are Apache 2.0. It can use espeak-ng, which is GPL. |
 | Lightweight speech | Piper, for a Raspberry Pi | The maintained version is GPL, so it must stay optional and run separately |
 | Wake word | openWakeWord, which has a "hey jarvis" model | Code is Apache 2.0, but its **pre-trained models are non-commercial**. Train our own or keep it an optional download. |

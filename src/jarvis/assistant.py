@@ -28,11 +28,19 @@ MAX_TOOL_ROUNDS = 5
 class Assistant:
     """Knows nothing about terminals, microphones or screens. Interfaces consume its events."""
 
-    def __init__(self, model: Model, memory: Memory, tools: ToolRegistry, name: str = "Jarvis"):
+    def __init__(
+        self,
+        model: Model,
+        memory: Memory,
+        tools: ToolRegistry,
+        name: str = "Jarvis",
+        style: str = "",
+    ):
+        """`style` adds instructions for one interface, such as how to sound when spoken."""
         self._model = model
         self._memory = memory
         self._tools = tools
-        self._persona = PERSONA.format(name=name)
+        self._persona = f"{PERSONA.format(name=name)}\n{style}".strip()
 
     async def respond(self, text: str) -> AsyncIterator[Event]:
         """Answer one message. The exchange is saved only if it completes."""

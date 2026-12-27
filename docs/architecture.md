@@ -19,6 +19,10 @@ flowchart LR
     Core --> Gate{Permission gate<br/>tools.py}
     Gate --> Tools[Built-in tools]
     Gate -. asks .-> CLI
+    Mic([Microphone]) --> Voice[Push-to-talk<br/>voice.py]
+    Voice -- text --> Core
+    Core -- events --> Voice
+    Voice --> Loud([Speaker])
 ```
 
 One turn goes like this:
@@ -72,7 +76,7 @@ flowchart TB
 
 | Goal | How the design supports it |
 | --- | --- |
-| **Real-time voice** (phase 2) | A pipeline around the core: detect speech, transcribe, stream the reply, speak each sentence as it arrives. Interrupting stops the event stream. |
+| **Real-time voice** (phase 2, push-to-talk built) | A pipeline around the core: detect speech, transcribe, stream the reply, speak each sentence as it arrives. Interrupting stops the event stream. |
 | **Persistent memory** (phases 1 to 3) | `Memory` hides its storage. Search by meaning can be added behind the same `search()` method. |
 | **Context** (phases 3 to 5) | The service tracks which room, device and activity you are in, and adds that to the prompt the way facts are added now. |
 | **Consistent personality** | One persona, owned by the core and used by every interface and model. |

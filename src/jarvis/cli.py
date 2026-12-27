@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +15,14 @@ from jarvis.memory import Memory
 from jarvis.model import ModelError, OpenAICompatibleModel
 from jarvis.tools import Tool, ToolRegistry, builtin_tools
 from jarvis.types import TextDelta, ToolFinished, ToolStarted, TurnFinished
+from jarvis.voice import (
+    SPOKEN_STYLE,
+    SystemSpeaker,
+    VoiceError,
+    WhisperListener,
+    listen_once,
+    speak_reply,
+)
 
 
 async def _ask(prompt: str) -> str:
@@ -24,16 +34,23 @@ async def _approve(tool: Tool, arguments: dict[str, Any]) -> bool:
     return answer.lower() in {"y", "yes"}
 
 
-async def chat(config: Config) -> int:
+@asynccontextmanager
+async def _assistant(config: Config, style: str = "") -> AsyncIterator[Assistant]:
     memory = Memory(config.data_dir / "memory.db")
     model = OpenAICompatibleModel(config.model)
     tools = ToolRegistry(approve=_approve)
     for tool in builtin_tools(memory):
         tools.add(tool)
-    assistant = Assistant(model, memory, tools, config.name)
-
-    print(f"{config.name} {__version__}, using {config.model.name}. Type /quit to leave.")
     try:
+        yield Assistant(model, memory, tools, config.name, style)
+    finally:
+        await model.close()
+        memory.close()
+
+
+async def chat(config: Config) -> int:
+    print(f"{config.name} {__version__}, using {config.model.name}. Type /quit to leave.")
+    async with _assistant(config) as assistant:
         while True:
             try:
                 text = await _ask("\nYou: ")
@@ -59,9 +76,33 @@ async def chat(config: Config) -> int:
                             print()
             except ModelError as error:
                 print(f"\n{error}", file=sys.stderr)
-    finally:
-        await model.close()
-        memory.close()
+
+
+async def voice(config: Config) -> int:
+    """Push-to-talk conversation."""
+    print("Loading the speech model. The first time, this downloads it.")
+    try:
+        speaker = SystemSpeaker()
+        listener = await asyncio.to_thread(WhisperListener, config.voice.transcription_model)
+        async with _assistant(config, SPOKEN_STYLE) as assistant:
+            while (text := await listen_once(listener, _ask)) is not None:
+                if not text:
+                    print("I did not catch anything.")
+                    continue
+                print(f"You: {text}\n{config.name}: ", end="", flush=True)
+                try:
+                    await speak_reply(
+                        assistant.respond(text), speaker, lambda s: print(s, end="", flush=True)
+                    )
+                    print()
+                except ModelError as error:
+                    print(f"\n{error}", file=sys.stderr)
+    except EOFError:
+        return 0
+    except VoiceError as error:
+        print(error, file=sys.stderr)
+        return 1
+    return 0
 
 
 async def doctor(config: Config) -> int:
@@ -84,7 +125,7 @@ async def doctor(config: Config) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="jarvis", description="A local-first assistant.")
-    parser.add_argument("command", nargs="?", choices=["chat", "doctor"], default="chat")
+    parser.add_argument("command", nargs="?", choices=["chat", "voice", "doctor"], default="chat")
     parser.add_argument("--config", type=Path, help="path to a config file")
     parser.add_argument("--version", action="version", version=__version__)
     options = parser.parse_args()
@@ -93,6 +134,7 @@ def main() -> None:
     except ConfigError as error:
         sys.exit(f"Configuration problem: {error}")
     try:
-        sys.exit(asyncio.run(chat(config) if options.command == "chat" else doctor(config)))
+        command = {"chat": chat, "voice": voice, "doctor": doctor}[options.command]
+        sys.exit(asyncio.run(command(config)))
     except KeyboardInterrupt:
         sys.exit(130)

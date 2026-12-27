@@ -21,10 +21,16 @@ class ModelConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class VoiceConfig:
+    transcription_model: str = "base.en"
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     name: str = "Jarvis"
     data_dir: Path = Path("~/.jarvis")
     model: ModelConfig = field(default_factory=ModelConfig)
+    voice: VoiceConfig = field(default_factory=VoiceConfig)
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -40,15 +46,19 @@ def load_config(path: Path | None = None) -> Config:
         raise ConfigError(f"Config file not found: {source}")
 
     model = raw.pop("model", {})
-    if not isinstance(model, dict):
-        raise ConfigError("'model' must be a [model] section")
+    voice = raw.pop("voice", {})
+    for name, section in (("model", model), ("voice", voice)):
+        if not isinstance(section, dict):
+            raise ConfigError(f"'{name}' must be a [{name}] section")
     _reject_unknown(raw, {"name", "data_dir"}, "top level")
     _reject_unknown(model, {"base_url", "name", "timeout_seconds"}, "[model]")
+    _reject_unknown(voice, {"transcription_model"}, "[voice]")
 
     return Config(
         name=raw.get("name", "Jarvis"),
         data_dir=Path(raw.get("data_dir", "~/.jarvis")).expanduser(),
         model=ModelConfig(**model, api_key=os.environ.get("JARVIS_API_KEY") or None),
+        voice=VoiceConfig(**voice),
     )
 
 
