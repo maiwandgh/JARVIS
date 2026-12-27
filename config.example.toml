@@ -1,0 +1,10 @@
+# Copy to ~/.jarvis/config.toml. Every setting is optional; these are the defaults.
+# Do not put API keys here. Use the JARVIS_API_KEY environment variable.
+
+name = "Jarvis"
+# data_dir = "~/.jarvis"
+
+[model]
+base_url = "http://localhost:11434/v1"   # Ollama. Any OpenAI-compatible server works.
+name = "qwen3:8b"                        # On machines with under 16 GB RAM try "qwen3:4b".
+timeout_seconds = 120

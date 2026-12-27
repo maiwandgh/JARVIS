@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.DS_Store
+# Secrets and personal data must never be committed
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+config.toml
