@@ -32,7 +32,7 @@ That is years of work. This repository builds towards it in phases, each of whic
 | Always-on service, computer control, MCP tools | Planned, phase 3 |
 | Smart home, phone, calendar and other services | Planned, phase 4 |
 | Images, screen and camera understanding | Planned, phase 5 |
-| Particle interface in the browser | Standalone demo: open [`web/index.html`](web/index.html). Opened as a file it has built-in answers only; hosted on claude.ai it can ask Claude anything. Not connected to the assistant yet |
+| Particle interface in the browser | Standalone demo in [`web/`](web/index.html). Opened as a file it has built-in answers only; hosted on claude.ai it asks Claude for everything else. Not connected to the assistant yet |
 | 3D interface | Planned, phase 6 |
 | Holographic-style display and gestures | Research, phase 7 |
 
