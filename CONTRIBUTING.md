@@ -24,6 +24,7 @@ The tests need no model server, network or API key.
 | `tools.py` | Built-in tools and the permission gate |
 | `config.py` | Settings |
 | `cli.py` | The terminal interface and commands |
+| `flip.py` | Finds and judges things to resell |
 | `voice.py` | Push-to-talk recording, transcription and speech |
 
 Read [the architecture](docs/architecture.md) before changing how these fit together.

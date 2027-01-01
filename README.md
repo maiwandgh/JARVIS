@@ -28,6 +28,7 @@ That is years of work. This repository builds towards it in phases, each of whic
 | Tool use, with confirmation for risky actions | Working (4 built-in tools) |
 | Any OpenAI-compatible model server | Implemented; tested against simulated servers only so far |
 | Push-to-talk voice | Experimental: automated tests pass, not yet tried with a real microphone |
+| Flip finder: eBay scan, and a deal and scam check for any site | Experimental: automated tests pass, not yet tried with a real eBay account |
 | Hands-free voice, interruption, wake word | Planned, [phase 2](docs/roadmap.md) |
 | Always-on service, computer control, MCP tools | Planned, phase 3 |
 | Smart home, phone, calendar and other services | Planned, phase 4 |
@@ -63,13 +64,28 @@ jarvis voice
 
 Press Enter, speak, and press Enter again. The first run downloads a speech model; after that, transcription happens on your computer. macOS uses its built-in voice, and your terminal app will ask for microphone access. Linux needs `espeak-ng` and PortAudio. On a Mac with Python 3.14, you need macOS 14 or newer. Windows voice is not supported yet.
 
+### Flip finder (experimental)
+
+```bash
+jarvis flip scan "nintendo switch oled" --max 180              # newest eBay deals
+jarvis flip scan "nintendo switch oled" --max 180 --watch 30   # again every 30 minutes
+jarvis flip check "nintendo switch oled" --price 120 --sold 210 --text "paste the description"
+```
+
+Each result is marked BUY, CHECK, AVOID (likely scam or fake) or SKIP, with the profit after eBay fees and postage.
+
+- **eBay** is scanned through its official API. Get keys at [developer.ebay.com](https://developer.ebay.com) and set `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`. eBay restricts production use, so your account may need approval.
+- **Facebook, OfferUp, Depop, Vinted and Mercari** offer no public search API. `scan` prints a search link for each, and `check` judges any listing you find. With `--sold`, `check` needs no keys.
+- **Resale prices are estimates** from current asking prices, because eBay limits access to sold data. Look at sold listings and pass `--sold` before spending real money.
+- **Scam checks are warning signs, not proof.** A clean result does not mean a listing is safe.
+
 ### Settings
 
 To change the model or name, copy [`config.example.toml`](config.example.toml) to `~/.jarvis/config.toml`. For a hosted model, set `base_url` there and put the key in the `JARVIS_API_KEY` environment variable.
 
 ## Privacy
 
-Conversations and facts are stored in `~/.jarvis/memory.db` on your computer. The file is readable only by your user account on macOS and Linux, but it is not encrypted. With a local model your conversations stay on your machine. Voice recordings are transcribed locally and never saved. With a hosted model, your messages, recent history and any matching facts are sent to that provider.
+Conversations and facts are stored in `~/.jarvis/memory.db` on your computer. The file is readable only by your user account on macOS and Linux, but it is not encrypted. With a local model your conversations stay on your machine. Voice recordings are transcribed locally and never saved. `jarvis flip` sends your search words to eBay when you have set its keys. With a hosted model, your messages, recent history and any matching facts are sent to that provider.
 
 ## Documentation
 
