@@ -22,11 +22,37 @@ The tests need no model server, network or API key.
 | `model.py` | Talks to the language model |
 | `memory.py` | SQLite storage |
 | `tools.py` | Built-in tools and the permission gate |
+| `skills.py` | Loads skills, tracks the running one and its notes |
+| `builtin_skills/` | The skills that come with JARVIS, one file each |
 | `config.py` | Settings |
 | `cli.py` | The terminal interface and commands |
 | `voice.py` | Push-to-talk recording, transcription and speech |
 
 Read [the architecture](docs/architecture.md) before changing how these fit together.
+
+## Write a skill
+
+A skill is one Markdown file, so it is a good first contribution. Try it in `~/.jarvis/skills/`, then add it to `src/jarvis/builtin_skills/`.
+
+```text
++++
+name = "Packing List"
+description = "Makes a packing list for a trip."
+tools = ["get_time"]
++++
+Ask where the user is going and for how long, one question at a time.
+Then write a packing list with at most 20 items.
+```
+
+`tools` lists the only tools the skill can use, and the code enforces it. Tools that need confirmation still ask. Add `save_note` if the skill should remember things between runs.
+
+A skill that runs over days can have steps. The model sees one step at a time, chosen by the last note saved:
+
+- `## Start` applies until the first note is saved.
+- `## After idea` applies once the last note is of the kind `idea`.
+- `## After idea (saves task)` also saves the reply as a `task` note.
+
+[Money Coach](src/jarvis/builtin_skills/money-coach.md) is a full example. Read a skill from someone else before you use it, because it is a set of instructions for your assistant.
 
 ## Make a change
 

@@ -1,7 +1,7 @@
 """Tools the model may ask for, and the permission gate every call passes through."""
 
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Set
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
@@ -23,6 +23,7 @@ class Tool:
     parameters: dict[str, Any]  # JSON Schema properties, all required.
     risk: Risk
     run: Callable[..., Awaitable[str]]
+    skill_only: bool = False  # Offered only while a skill that lists it is running.
 
 
 Approver = Callable[[Tool, dict[str, Any]], Awaitable[bool]]
@@ -43,7 +44,18 @@ class ToolRegistry:
             raise ValueError(f"Tool already registered: {tool.name}")
         self._tools[tool.name] = tool
 
-    def schemas(self) -> list[dict[str, Any]]:
+    def names(self) -> set[str]:
+        return set(self._tools)
+
+    def _available(self, allowed: Set[str] | None) -> dict[str, Tool]:
+        """The tools in `allowed`, or with None, all that do not need a skill."""
+        return {
+            name: tool
+            for name, tool in self._tools.items()
+            if (not tool.skill_only if allowed is None else name in allowed)
+        }
+
+    def schemas(self, allowed: Set[str] | None = None) -> list[dict[str, Any]]:
         return [
             {
                 "type": "function",
@@ -57,12 +69,12 @@ class ToolRegistry:
                     },
                 },
             }
-            for tool in self._tools.values()
+            for tool in self._available(allowed).values()
         ]
 
-    async def execute(self, call: ToolCall) -> tuple[bool, str]:
+    async def execute(self, call: ToolCall, allowed: Set[str] | None = None) -> tuple[bool, str]:
         """Run a call, returning (succeeded, text). Failures are text so the model can recover."""
-        tool = self._tools.get(call.name)
+        tool = self._available(allowed).get(call.name)
         if tool is None:
             return False, f"No such tool: {call.name}"
         try:

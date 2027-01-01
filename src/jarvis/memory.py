@@ -15,6 +15,13 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE VIRTUAL TABLE IF NOT EXISTS facts USING fts5(content, tokenize = 'porter');
+CREATE TABLE IF NOT EXISTS skill_notes (
+    id INTEGER PRIMARY KEY,
+    skill TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 """
 
 # Words too common to say anything about which fact is relevant.
@@ -27,6 +34,13 @@ _STOPWORDS = frozenset(
 @dataclass(frozen=True, slots=True)
 class Fact:
     id: int
+    content: str
+
+
+@dataclass(frozen=True, slots=True)
+class SkillNote:
+    date: str
+    kind: str
     content: str
 
 
@@ -77,3 +91,25 @@ class Memory:
     def forget(self, fact_id: int) -> bool:
         with self._db:
             return self._db.execute("DELETE FROM facts WHERE rowid = ?", (fact_id,)).rowcount > 0
+
+    def add_skill_note(self, skill: str, kind: str, content: str) -> None:
+        with self._db:
+            self._db.execute(
+                "INSERT INTO skill_notes (skill, kind, content) VALUES (?, ?, ?)",
+                (skill, kind, content),
+            )
+
+    def skill_notes(self, skill: str, first: int = 10, latest: int = 30) -> list[SkillNote]:
+        """A skill's notes, oldest first. In a long history the middle is left out: the first
+        notes say what the job is about, and the latest say where it stands."""
+        rows = self._db.execute(
+            """
+            SELECT date(created_at, 'localtime'), kind, content FROM skill_notes
+            WHERE id IN (SELECT id FROM skill_notes WHERE skill = :skill ORDER BY id LIMIT :first)
+               OR id IN (SELECT id FROM skill_notes WHERE skill = :skill
+                         ORDER BY id DESC LIMIT :latest)
+            ORDER BY id
+            """,
+            {"skill": skill, "first": first, "latest": latest},
+        )
+        return [SkillNote(*row) for row in rows]

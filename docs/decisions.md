@@ -43,3 +43,9 @@ Add new entries at the end. If a decision is reversed, mark it and link to its r
 
 **Decision:** The project is called JARVIS, but the spoken name is a setting and the package is `jarvis-assistant`.
 **Why:** The name is associated with Marvel. A hobby project is one thing; a commercial product would need legal advice and probably a different name.
+
+## 8. Skills are files, and code keeps their place
+
+**Decision:** A skill is a Markdown file with a short header. Code, not the model, decides which step it is on.
+**Why:** Files are easy to read, share and review. In a trial, a 4B model given all the steps at once skipped saving its own decisions, and worked much better when shown one step at a time.
+**Cost:** Steps follow the last saved note, so a skill cannot branch freely.

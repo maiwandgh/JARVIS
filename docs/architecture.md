@@ -16,6 +16,8 @@ flowchart LR
     Core <--> Model[Model adapter<br/>model.py]
     Model <--> Server[(Ollama or any<br/>compatible server)]
     Core <--> Memory[Memory<br/>memory.py + SQLite]
+    Core <--> Skills[Skills<br/>skills.py + files]
+    Skills <--> Memory
     Core --> Gate{Permission gate<br/>tools.py}
     Gate --> Tools[Built-in tools]
     Gate -. asks .-> CLI
@@ -41,6 +43,10 @@ One turn goes like this:
 ### The permission gate
 
 The model never runs anything. It asks, and `ToolRegistry` decides. Every tool declares a risk: `SAFE` runs, `CONFIRM` needs a yes from the person. With no way to ask, the answer is no. This is ordinary code, so a persuasive prompt cannot talk it round.
+
+### Skills
+
+A skill is a file of instructions with a list of tools. Starting one is ordinary code that matches "run" and a name, so the model cannot start one itself. While it runs, only the tools it lists are offered, and the registry refuses any others. Its notes are kept apart from saved facts, and the code uses the last one to choose which step the model sees.
 
 ## Where it is going
 

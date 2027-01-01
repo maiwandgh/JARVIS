@@ -2,7 +2,7 @@
 
 An open-source personal assistant that runs on your own hardware, remembers what matters, and acts only with your permission.
 
-> **Status: early foundation (v0.2).** Today this is an assistant in a terminal, with memory, a few built-in tools and basic push-to-talk voice. Device control, vision and the 3D interface are planned, not built. The [status table](#status) is the honest list.
+> **Status: early foundation (v0.2).** Today this is an assistant in a terminal, with memory, skills, a few built-in tools and basic push-to-talk voice. Device control, vision and the 3D interface are planned, not built. The [status table](#status) is the honest list.
 
 ## Vision
 
@@ -25,7 +25,8 @@ That is years of work. This repository builds towards it in phases, each of whic
 | Streaming text conversation in a terminal | Working |
 | Conversation history that survives restarts | Working |
 | Saved facts, found by keyword | Working |
-| Tool use, with confirmation for risky actions | Working (4 built-in tools) |
+| Tool use, with confirmation for risky actions | Working (6 built-in tools) |
+| Skills: saved jobs you run by name, including Money Coach | Working |
 | Any OpenAI-compatible model server | Implemented; tested against simulated servers only so far |
 | Push-to-talk voice | Experimental: automated tests pass, not yet tried with a real microphone |
 | Hands-free voice, interruption, wake word | Planned, [phase 2](docs/roadmap.md) |
@@ -54,6 +55,19 @@ jarvis                      # starts a conversation
 
 Try "Remember that my bike lock is under the stairs", quit, start again, and ask where it is.
 
+### Skills
+
+A skill is a job written down once, which you start by name:
+
+```text
+You: run money coach
+Jarvis: What are you good at or enjoy doing?
+```
+
+Money Coach helps you pick a way to earn money, sets one small task a week and asks how it went the next time you run it. It cannot spend money or contact anyone. Say `stop` to leave a skill and `list skills` to see them all.
+
+To make your own, do something with the assistant and ask it to save that as a skill, or put a file in `~/.jarvis/skills/`. [Contributing](CONTRIBUTING.md#write-a-skill) explains the format.
+
 ### Voice (experimental)
 
 ```bash
@@ -69,7 +83,7 @@ To change the model or name, copy [`config.example.toml`](config.example.toml) t
 
 ## Privacy
 
-Conversations and facts are stored in `~/.jarvis/memory.db` on your computer. The file is readable only by your user account on macOS and Linux, but it is not encrypted. With a local model your conversations stay on your machine. Voice recordings are transcribed locally and never saved. With a hosted model, your messages, recent history and any matching facts are sent to that provider.
+Conversations, facts and skill notes are stored in `~/.jarvis/memory.db` on your computer. The file is readable only by your user account on macOS and Linux, but it is not encrypted. With a local model your conversations stay on your machine. Voice recordings are transcribed locally and never saved. With a hosted model, your messages, recent history and any matching facts are sent to that provider.
 
 ## Documentation
 

@@ -2,6 +2,19 @@
 
 Each phase ends with something you would use daily. A phase is done when its "done when" test passes, not on a date.
 
+## Now
+
+The current order, which takes the most useful parts of phases 1 to 3 first:
+
+1. **Skills** (built): jobs saved as files and run by name
+2. **Money Coach** (built): the first skill, with one task a week and a follow-up
+3. **Follow-ups:** reminders and weekly check-ins, so JARVIS speaks first
+4. **Files:** find, move and sort, with a preview and undo
+5. **Voice:** push-to-talk that works well with a real microphone
+6. **Sharing:** other people can add skills
+
+Smart home, camera and 3D wait until these are in regular use.
+
 ## Phase 0: Foundation
 
 Core loop, streaming, SQLite memory, permission gate, terminal, tests, documentation.

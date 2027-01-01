@@ -13,6 +13,7 @@ from jarvis.assistant import Assistant
 from jarvis.config import Config, ConfigError, load_config
 from jarvis.memory import Memory
 from jarvis.model import ModelError, OpenAICompatibleModel
+from jarvis.skills import SkillBook
 from jarvis.tools import Tool, ToolRegistry, builtin_tools
 from jarvis.types import TextDelta, ToolFinished, ToolStarted, TurnFinished
 from jarvis.voice import (
@@ -41,8 +42,12 @@ async def _assistant(config: Config, style: str = "") -> AsyncIterator[Assistant
     tools = ToolRegistry(approve=_approve)
     for tool in builtin_tools(memory):
         tools.add(tool)
+    skills = SkillBook(memory, tools, config.data_dir / "skills")
+    for problem in skills.problems:
+        print(problem, file=sys.stderr)
+    print(f'Skills: {", ".join(skills.names())}. Say "run" and the name to start, "stop" to end.')
     try:
-        yield Assistant(model, memory, tools, config.name, style)
+        yield Assistant(model, memory, tools, config.name, style, skills)
     finally:
         await model.close()
         memory.close()
