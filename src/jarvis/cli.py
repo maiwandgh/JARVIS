@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from jarvis import __version__, flip
+from jarvis import __version__
 from jarvis.assistant import Assistant
 from jarvis.config import Config, ConfigError, load_config
 from jarvis.memory import Memory
@@ -124,16 +124,7 @@ async def doctor(config: Config) -> int:
 
 
 def main() -> None:
-    if sys.argv[1:2] == ["flip"]:  # Has its own options, and needs no model or settings.
-        try:
-            sys.exit(flip.main(sys.argv[2:]))
-        except KeyboardInterrupt:
-            sys.exit(130)
-    parser = argparse.ArgumentParser(
-        prog="jarvis",
-        description="A local-first assistant.",
-        epilog="To find things to resell, see: jarvis flip --help",
-    )
+    parser = argparse.ArgumentParser(prog="jarvis", description="A local-first assistant.")
     parser.add_argument("command", nargs="?", choices=["chat", "voice", "doctor"], default="chat")
     parser.add_argument("--config", type=Path, help="path to a config file")
     parser.add_argument("--version", action="version", version=__version__)
